@@ -35,22 +35,17 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <Script id="conversion-events" strategy="afterInteractive">{`
       document.addEventListener('click', function (event) {
         if (!(event.target instanceof Element)) return;
-        const link = event.target.closest('a');
-        if (!link) return;
-
-        const href = link.getAttribute('href') || '';
-        let eventName = '';
-
-        if (href.startsWith('tel:')) {
-          eventName = 'phone_click';
-        } else if (href.includes('wa.me/')) {
-          eventName = link.closest('.inquiry-review') ? 'generate_lead' : 'whatsapp_click';
-        }
+        const quoteButton = event.target.closest('button[data-whatsapp-inquiry]');
+        const href = event.target.closest('a')?.getAttribute('href') || '';
+        const eventName = quoteButton ? 'generate_lead'
+          : href.startsWith('tel:') ? 'phone_click'
+          : href.startsWith('https://wa.me/') ? 'whatsapp_click'
+          : '';
 
         if (!eventName || typeof window.gtag !== 'function') return;
+        // Never attach full URLs or form values to these events.
         window.gtag('event', eventName, {
-          link_url: href,
-          page_path: window.location.pathname
+          method: eventName === 'phone_click' ? 'phone' : 'whatsapp'
         });
       });
     `}</Script>
