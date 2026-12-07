@@ -25,6 +25,14 @@ export function ProjectInquiry() {
     ];
     setMessage(rows.filter(Boolean).join("\n"));
   }
+  function openWhatsApp() {
+    if (!message) return;
+    // Build the URL only at navigation time so GA's automatic outbound-link
+    // tracking cannot read the WhatsApp message from an anchor.
+    const destination = new URL("https://wa.me/966563790900");
+    destination.searchParams.set("text", message);
+    window.open(destination.href, "_blank", "noopener,noreferrer");
+  }
   return <form className="inquiry-form" onSubmit={prepare} onChange={() => setMessage("")}>
     <div className="form-heading"><h2>تفاصيل مشروعك</h2><p>الحقول بعلامة * مطلوبة</p></div>
     <div className="inquiry-fields">
@@ -41,7 +49,7 @@ export function ProjectInquiry() {
       <label className="field-wide" htmlFor="inquiry-details">صف لنا مشروعك وما تريد تصميمه *<textarea id="inquiry-details" name="details" required minLength={10} maxLength={1500} rows={5} placeholder="الفكرة، الهدف، التجهيزات المطلوبة، الألوان وأي تفاصيل تساعدنا على فهم طلبك" /></label>
     </div>
     <Button type="submit" className="button primary inquiry-submit">راجع طلبك <ArrowUpLeft aria-hidden="true" /></Button>
-    {message && <section className="inquiry-review" aria-live="polite"><h3>طلبك جاهز للمراجعة</h3><p className="inquiry-message">{message}</p><Button asChild className="button primary"><a href={"https://wa.me/966563790900?text=" + encodeURIComponent(message)} target="_blank" rel="noreferrer">أرسل الطلب عبر واتساب <MessageCircle aria-hidden="true" /></a></Button><p className="form-note">سيفتح واتساب بالرسالة؛ اضغط إرسال هناك لإيصال الطلب. يمكنك تعديل الحقول أعلاه ثم مراجعتها مجددًا</p></section>}
+    {message && <section className="inquiry-review" aria-live="polite"><h3>طلبك جاهز للمراجعة</h3><p className="inquiry-message">{message}</p><Button type="button" data-whatsapp-inquiry="" onClick={openWhatsApp} className="button primary">أرسل الطلب عبر واتساب <MessageCircle aria-hidden="true" /></Button><p className="form-note">سيفتح واتساب بالرسالة؛ اضغط إرسال هناك لإيصال الطلب. يمكنك تعديل الحقول أعلاه ثم مراجعتها مجددًا</p></section>}
     <p className="form-note">بياناتك تُجهز في المتصفح ولا تُحفظ في قاعدة بيانات الموقع</p>
   </form>;
 }
